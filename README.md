@@ -1,59 +1,211 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📧 Laravel Email Marketing Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive email marketing platform built with Laravel 12.x featuring campaign management, subscriber segmentation, and detailed analytics.
 
-## About Laravel
+## 🚀 Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Campaign Management**: Create, schedule, and manage email campaigns
+- **Subscriber Management**: Import, segment, and manage subscriber lists  
+- **Template System**: Create and manage email templates
+- **Analytics & Reporting**: Detailed campaign performance metrics
+- **Queue-based Processing**: Efficient bulk email sending
+- **API Authentication**: Secure JWT-based authentication with Laravel Sanctum
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🛠️ Technology Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Framework**: Laravel 12.x
+- **Database**: SQLite (easily configurable to PostgreSQL/MySQL)
+- **Authentication**: Laravel Sanctum (API tokens)
+- **Queue System**: Laravel Queues with database driver
+- **Email**: Laravel Mail (configurable with SendGrid/Mailgun)
+- **Cache**: Database cache driver
 
-## Learning Laravel
+## 📋 Installation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. **Clone and install dependencies**:
+```bash
+git clone <repository-url>
+cd laravel-email-marketing
+composer install
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. **Environment setup**:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Laravel Sponsors
+3. **Database setup**:
+```bash
+php artisan migrate
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4. **Start the development server**:
+```bash
+php artisan serve
+```
 
-### Premium Partners
+The API will be available at `http://localhost:8000`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🔧 Configuration
 
-## Contributing
+### Email Configuration
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+For development, emails are logged to `storage/logs/laravel.log`. For production, configure SendGrid:
 
-## Code of Conduct
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.sendgrid.net
+MAIL_PORT=587
+MAIL_USERNAME=apikey
+MAIL_PASSWORD=your_sendgrid_api_key
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Queue Configuration
 
-## Security Vulnerabilities
+For production, use Redis or database queues:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan queue:work
+```
 
-## License
+## 📚 API Documentation
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Authentication Endpoints
+
+```
+POST /api/auth/register    # Register new user
+POST /api/auth/login       # Login user
+GET  /api/auth/user        # Get authenticated user
+POST /api/auth/logout      # Logout user
+```
+
+### Campaign Endpoints
+
+```
+GET    /api/campaigns              # List campaigns
+POST   /api/campaigns              # Create campaign
+GET    /api/campaigns/{id}         # Get campaign details
+PUT    /api/campaigns/{id}         # Update campaign
+DELETE /api/campaigns/{id}         # Delete campaign
+GET    /api/campaigns/{id}/stats   # Campaign statistics
+```
+
+### Request Examples
+
+**Register User**:
+```json
+POST /api/auth/register
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "password_confirmation": "password123"
+}
+```
+
+**Create Campaign**:
+```json
+POST /api/campaigns
+Authorization: Bearer {token}
+{
+  "name": "Welcome Campaign",
+  "subject": "Welcome to our platform!",
+  "content": "<h1>Welcome!</h1><p>Thank you for joining us.</p>",
+  "scheduled_at": "2024-12-25 10:00:00"
+}
+```
+
+## 🗄️ Database Schema
+
+### Core Tables
+
+- **users**: User accounts and authentication
+- **campaigns**: Email campaigns with metadata and statistics
+- **subscribers**: Email subscribers with segmentation data
+- **mailing_lists**: Subscriber list management
+- **templates**: Reusable email templates
+- **campaign_sends**: Individual email send tracking
+- **mailing_list_subscriber**: Many-to-many relationship table
+
+### Key Relationships
+
+- User has many Campaigns, Subscribers, MailingLists, Templates
+- Campaign belongs to User and Template
+- Subscriber belongs to User and has many MailingLists
+- CampaignSend tracks individual email deliveries
+
+## 🧪 Testing
+
+Run the test suite:
+
+```bash
+php artisan test
+```
+
+## 📊 Performance Features
+
+- **Database Indexing**: Optimized queries with proper indexes
+- **Eager Loading**: Prevents N+1 query problems
+- **Pagination**: Efficient data loading for large datasets
+- **Queue Processing**: Background job processing for bulk operations
+- **Caching**: Strategic caching for frequently accessed data
+
+## 🔐 Security Features
+
+- **API Authentication**: Laravel Sanctum token-based auth
+- **Input Validation**: Comprehensive request validation
+- **SQL Injection Protection**: Eloquent ORM protection
+- **CORS Configuration**: Proper cross-origin resource sharing
+- **Rate Limiting**: API rate limiting (configurable)
+
+## 🚀 Deployment
+
+### Production Checklist
+
+1. **Environment Configuration**:
+   - Set `APP_ENV=production`
+   - Configure proper database credentials
+   - Set up email service (SendGrid/Mailgun)
+   - Configure Redis for caching and queues
+
+2. **Optimization**:
+   ```bash
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   composer install --optimize-autoloader --no-dev
+   ```
+
+3. **Queue Workers**:
+   ```bash
+   php artisan queue:work --daemon
+   ```
+
+## 📈 Monitoring & Analytics
+
+The platform tracks comprehensive email metrics:
+
+- **Delivery Rates**: Successful email deliveries
+- **Open Rates**: Email open tracking
+- **Click Rates**: Link click tracking  
+- **Bounce Rates**: Failed delivery tracking
+- **Unsubscribe Rates**: Opt-out tracking
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Submit a pull request
+
+## 📄 License
+
+This project is open-sourced software licensed under the [MIT license](LICENSE).
+
+---
+
+**Developer**: Toluwagbemiga (tophepzz14@gmail.com)  
+**Built with**: Laravel 12.x, SQLite, Laravel Sanctum  
+**Purpose**: Email Marketing Platform Backend API

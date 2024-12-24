@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CampaignController;
+use App\Http\Controllers\Api\SubscriberController;
+use App\Http\Controllers\Api\MailingListController;
+use App\Http\Controllers\Api\TemplateController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +23,9 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+// Public template routes
+Route::get('templates/public', [TemplateController::class, 'public']);
+
 // Protected API routes
 Route::middleware('auth:sanctum')->group(function () {
     
@@ -27,9 +33,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('campaigns', CampaignController::class);
     Route::get('campaigns/{campaign}/stats', [CampaignController::class, 'stats']);
     
-    // TODO: Add more resource routes
-    // Route::apiResource('subscribers', SubscriberController::class);
-    // Route::apiResource('lists', MailingListController::class);
-    // Route::apiResource('templates', TemplateController::class);
+    // Subscriber routes
+    Route::apiResource('subscribers', SubscriberController::class);
+    Route::post('subscribers/import', [SubscriberController::class, 'import']);
+    Route::post('subscribers/{subscriber}/unsubscribe', [SubscriberController::class, 'unsubscribe']);
+    
+    // Mailing List routes
+    Route::apiResource('lists', MailingListController::class);
+    Route::post('lists/{mailingList}/subscribers', [MailingListController::class, 'addSubscribers']);
+    Route::delete('lists/{mailingList}/subscribers/{subscriber}', [MailingListController::class, 'removeSubscriber']);
+    Route::get('lists/{mailingList}/subscribers', [MailingListController::class, 'subscribers']);
+    
+    // Template routes
+    Route::apiResource('templates', TemplateController::class);
     
 });

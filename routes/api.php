@@ -31,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
     
     // Campaign routes
     Route::apiResource('campaigns', CampaignController::class);
+    Route::post('campaigns/{campaign}/send', [CampaignController::class, 'send']);
     Route::get('campaigns/{campaign}/stats', [CampaignController::class, 'stats']);
     
     // Subscriber routes

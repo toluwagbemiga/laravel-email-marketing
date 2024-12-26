@@ -171,4 +171,53 @@ class CampaignController extends Controller
             ]
         ]);
     }
+
+    /**
+     * Send the specified campaign.
+     */
+    public function send(Request $request, Campaign $campaign): JsonResponse
+    {
+        if ($campaign->user_id !== $request->user()->id) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        if ($campaign->status !== 'draft') {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Only draft campaigns can be sent'
+            ], 400);
+        }
+
+        // Validate campaign has content
+        if (empty($campaign->subject) || empty($campaign->content)) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Campaign must have subject and content'
+            ], 400);
+        }
+
+        // Check if user has active subscribers
+        $subscriberCount = $request->user()->subscribers()->where('status', 'active')->count();
+        if ($subscriberCount === 0) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'No active subscribers found'
+            ], 400);
+        }
+
+        // Dispatch the send campaign job
+        \App\Jobs\SendCampaignJob::dispatch($campaign);
+
+        // Update campaign status to scheduled
+        $campaign->update([
+            'status' => 'scheduled',
+            'scheduled_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $campaign->fresh(),
+            'message' => 'Campaign queued for sending'
+        ]);
+    }
 }
